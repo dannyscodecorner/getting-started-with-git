@@ -1,0 +1,32 @@
+"""git fetch."""
+
+from surface import Frame, Slide, code, text
+from kit import callout, figure, meme_pop, stepped
+from history import Crossing, Pointer, Side, transition
+
+pub def fetch() -> Slide:
+    key = "fetch"
+    drawing = transition(key,
+        Side(commits=["A", "B", "C"], subtitle="Before: the photo is from Monday", pointers=[
+            Pointer(name="develop", at=2),
+            Pointer(name="origin/develop", at=2, row=1, remote=true, stamp="as of Mon 09:12"),
+        ]),
+        Side(commits=["A", "B", "C", "D", "E"], subtitle="After: D and E are here; develop hasn’t moved", fresh=3, pointers=[
+            Pointer(name="develop", at=2),
+            Pointer(name="origin/develop", at=4, row=1, remote=true, stamp="as of Tue 15:02"),
+        ]),
+        Side(commits=["A", "B", "C", "D", "E"], subtitle="develop has D and E", fresh=3, pointers=[Pointer(name="develop", at=4)]),
+        Crossing(command="git fetch", to_laptop=true),
+        "After git fetch: new commits downloaded, origin/develop moved, develop unchanged",
+    )
+    return Slide(
+        slug="fetch",
+        title="git fetch: find out what’s new",
+        subtitle="Downloads new commits and moves the origin/ labels. Your own branches and your files stay as they are.",
+        frame=Frame.Lesson,
+        content=[
+            stepped(figure("git fetch", "Before: the laptop has A to C with develop and origin/develop on C, as of Monday. After git fetch: the laptop also has D and E, origin/develop is on E as of Tuesday 15:02, and develop is still on C.", "0 0 1308 470", drawing, key, style="fig-tall"), 2, "Fetching moves only the photo", [meme_pop(2, "assets/meme-make-fetch-happen-often.png", "Meme: Stop trying to make fetch happen, crossed out, now reads Make fetch happen often.")]),
+            callout("Safe at any time", [text("Afterwards "), code("git status"), text(" can tell you: “Your branch is behind 'origin/develop' by 2 commits.”")]),
+        ],
+        notes="Fetch is the safest command in Git: it only downloads and updates the photo. Your develop label and the files in your folder do not change. Click: D and E arrive, origin/develop jumps to E with a fresh date, develop stays on C. Now git status has something real to compare with. Fetch often; it never changes your work. Step 2 is the punchline: a meme (still from Mean Girls, caption edited by Danny; assets/meme-make-fetch-happen-often.png).",
+    )

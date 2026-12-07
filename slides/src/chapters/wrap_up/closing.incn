@@ -1,0 +1,27 @@
+"""Closing slide."""
+
+from surface import Frame, NodeKind, Slide, Surface, attr, group, heading, node, span, text
+from kit import eyebrow, footer_line, punchline, tip_text
+
+def question(number: str, value: str, tip: str) -> Surface:
+    return node(NodeKind.Paragraph, style="has-tip", attributes=[attr("tabindex", "0")], children=[span(number), text(value), tip_text(tip)])
+
+pub def closing() -> Slide:
+    return Slide(
+        slug="closing",
+        title="Three things to ask before you push your work",
+        frame=Frame.Composed,
+        styles="slide",
+        content=[
+            eyebrow("06 / WRAP-UP"),
+            heading("Three things to ask before you push your work", level=1),
+            group([
+                question("01", "Which branch am I on?", "git status tells you on its first line. In VS Code: the bottom-left corner."),
+                question("02", "Did I fetch, and is my branch up to date?", "git fetch, then git status: up to date, ahead, behind or diverged."),
+                question("03", "Where will my merge/pull request go?", "The target branch, usually develop. Check it before you click Create."),
+            ], style="closing-prompts"),
+            punchline("assets/meme-may-the-fetch-be-with-you.png", "Meme: a small green sage, captioned May the fetch be with you."),
+            footer_line("32"),
+        ],
+        notes="Return to the goal from the start: if you can answer these three, you know where your work is and where it goes. Hover over a question to show how to check it. Then click Next step for the send-off (still from Star Wars, caption edited by Danny; assets/meme-may-the-fetch-be-with-you.png), and open the floor for questions.",
+    )

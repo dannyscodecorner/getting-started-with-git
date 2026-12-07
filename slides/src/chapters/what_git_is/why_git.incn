@@ -1,0 +1,62 @@
+"""Why is Git? A meme slide: the frame takes an image you add yourself."""
+
+from surface import Frame, NodeKind, Slide, Surface, attr, code, group, image, node, paragraph, prose, span, strong, text
+from kit import points
+
+def meme_image() -> str:
+    """Path of the meme image under slides/web/, for example "assets/meme-why-is-git.jpg". Empty: show the original figure."""
+    return "assets/meme-why-is-git.png"
+
+def original_figure() -> Surface:
+    """An original, deliberately generic stern character with crossed arms (not based on any existing character)."""
+    return node(NodeKind.Svg, style="meme-figure", attributes=[attr("viewBox", "0 0 300 300"), attr("role", "img"), attr("aria-label", "A large, very serious character with crossed arms")], children=[
+        node(NodeKind.SvgPath, style="mf-body", attributes=[attr("d", "M40 300 C40 210 90 180 150 180 C210 180 260 210 260 300 Z")]),
+        node(NodeKind.SvgRectangle, style="mf-arms", attributes=[attr("x", "70"), attr("y", "222"), attr("width", "160"), attr("height", "34"), attr("rx", "17")]),
+        node(NodeKind.SvgCircle, style="mf-head", attributes=[attr("cx", "150"), attr("cy", "112"), attr("r", "62")]),
+        node(NodeKind.SvgPath, style="mf-brow", attributes=[attr("d", "M112 96 L140 104 M160 104 L188 96")]),
+        node(NodeKind.SvgCircle, style="mf-eye", attributes=[attr("cx", "128"), attr("cy", "116"), attr("r", "6")]),
+        node(NodeKind.SvgCircle, style="mf-eye", attributes=[attr("cx", "172"), attr("cy", "116"), attr("r", "6")]),
+        node(NodeKind.SvgPath, style="mf-mouth", attributes=[attr("d", "M128 146 H172")]),
+    ])
+
+def meme() -> Surface:
+    """With your image: the meme as supplied (its caption already reads Why is Gamora, crossed out, Git).
+    Without one: an original figure with a speech bubble."""
+    if meme_image() != "":
+        return group([
+            group([
+                image(meme_image(), "Meme: a very literal character, captioned Why is Gamora, with Gamora crossed out and Git written above it.", style="meme-photo"),
+            ], style="meme-frame meme-frame-photo"),
+        ], style="meme meme-with-photo")
+    return group([
+        group([text("Why is Git?")], style="meme-bubble"),
+        group([original_figure()], style="meme-frame"),
+    ], style="meme")
+
+pub def why_git() -> Slide:
+    return Slide(
+        slug="why-git",
+        title="Why is Git?",
+        title_emphasis="Why",
+        subtitle="How Git became the industry standard, and why.",
+        frame=Frame.Lesson,
+        content=[
+            group([
+                group([
+                    group([
+                        paragraph([span("2005", style="year"), text("Linus Torvalds builds Git to manage the Linux kernel")]),
+                        paragraph([span("2008", style="year"), text("GitHub launches; GitLab follows in 2011")]),
+                        paragraph([span("Today", style="year"), text("the default for almost every software team")]),
+                    ], style="timeline"),
+                    points([
+                        [strong("Distributed. "), text("Every clone is a complete repository, and works offline.")],
+                        [strong("Fast, cheap branches. "), text("A branch per change costs nothing.")],
+                        [strong("Free and open source. "), text("Anyone can use it, host it and build on it.")],
+                        [strong("Social. "), text("Forks, merge/pull requests and reviews made it the way teams work.")],
+                    ], style="points-compact"),
+                ], style="why-git-text"),
+                meme(),
+            ], style="why-git"),
+        ],
+        notes="Yes, the title is a nod to Drax in Avengers: Infinity War. And Thanos would ask where is Git: on your laptop and on the server. That is chapter 02, and it is exactly the ‘distributed’ point here, so remember it. Git was written in 2005 for the Linux kernel, after the kernel lost its previous version control tool; it was designed to be fast, distributed and good at branching. GitHub (2008) and GitLab (2011) turned it into the way teams collaborate. Before publishing: look up the current Stack Overflow Developer Survey figure for Git use if you want to quote a number. MEME: assets/meme-why-is-git.png, a still from Guardians of the Galaxy (Marvel Studios) made with imgflip.com, caption edited. Before publishing, decide whether the image stays in the public version; return an empty string from meme_image() in this file to fall back to the original figure.",
+    )

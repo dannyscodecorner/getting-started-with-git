@@ -1,0 +1,13 @@
+"""Teaching order for the opening."""
+
+from surface import Chapter
+from chapters.opening.welcome import welcome
+from chapters.opening.about_me import about_me
+from chapters.opening.agenda import agenda
+
+pub def opening_chapter() -> Chapter:
+    return Chapter(number="0", title="DCC / GIT ESSENTIALS", first_page=1, slides=[
+        welcome(),
+        about_me(),
+        agenda(),
+    ])

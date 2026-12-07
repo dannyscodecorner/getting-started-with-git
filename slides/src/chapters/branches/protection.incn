@@ -1,0 +1,36 @@
+"""Branch protection."""
+
+from surface import Frame, Slide, code, heading, text
+from kit import callout, columns, points, punchline, terminal
+
+pub def protection() -> Slide:
+    return Slide(
+        slug="protection",
+        title="Branch protection",
+        subtitle="The server can lock important branches. That is a setting on GitHub or GitLab, not part of Git.",
+        frame=Frame.Lesson,
+        content=[
+            columns([
+                heading("Typical rules on main and develop", level=2),
+                points([
+                    [text("No direct pushes")],
+                    [text("Changes only through a merge/pull request")],
+                    [text("Approval by a reviewer")],
+                    [text("The pipeline must pass")],
+                    [text("No force pushes, no deleting the branch")],
+                ]),
+            ], [
+                heading("What you see if you push anyway", level=2),
+                terminal([
+                    "$ git push ?? Try to send your commit on develop straight to the server.",
+                    "!remote: GitLab: You are not allowed to push code",
+                    "!remote: to protected branches on this project.",
+                    "! ! [remote rejected] develop -> develop",
+                    "# GitHub: GH006 (protection rule) or GH013 (ruleset)",
+                ], style="terminal-small"),
+            ], style="columns-wide-right"),
+            callout("Nothing is lost", [text("Your commit is still on your laptop. Put it on a new branch with "), code("git switch -c feature/…"), text(", push that, and open a merge/pull request.")]),
+            punchline("assets/meme-you-shall-not-push.png", "Meme: a wizard on a bridge, captioned You shall not push."),
+        ],
+        notes="Protection is a safety net, not a punishment: it guarantees that everything on develop and main was reviewed and tested. It lives on the website, which is why it was on the Git-server side of slide 6. GitLab calls it protected branches; GitHub has branch protection rules and the newer rulesets. In the hands-on missions you switch it on for your own fork and run into it on purpose. Click Next step for the punchline (still from The Lord of the Rings: The Fellowship of the Ring, caption edited by Danny; assets/meme-you-shall-not-push.png).",
+    )

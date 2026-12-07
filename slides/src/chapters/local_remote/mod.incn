@@ -1,0 +1,17 @@
+"""Teaching order for chapter 02."""
+
+from surface import Chapter
+from chapters.local_remote.not_shared_folder import not_shared_folder
+from chapters.local_remote.folder_snapshot import folder_snapshot
+from chapters.local_remote.four_places import four_places
+from chapters.local_remote.origin_address import origin_address
+from chapters.local_remote.every_branch_twice import every_branch_twice
+
+pub def chapter() -> Chapter:
+    return Chapter(number="02", title="LOCAL AND REMOTE", first_page=10, slides=[
+        not_shared_folder(),
+        folder_snapshot(),
+        four_places(),
+        origin_address(),
+        every_branch_twice(),
+    ])

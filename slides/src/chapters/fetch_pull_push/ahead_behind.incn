@@ -1,0 +1,27 @@
+"""Ahead, behind, diverged."""
+
+from surface import Frame, NodeKind, Slide, Surface, cell, code, node, row, table, text
+from kit import callout
+
+def status_row(message: str, meaning: str, action: list[Surface]) -> Surface:
+    return row([cell([code(message)]), cell([text(meaning)]), cell(action)])
+
+pub def ahead_behind() -> Slide:
+    head = node(NodeKind.TableHead, children=[row([cell([text("git status says …")], header=true), cell([text("Meaning")], header=true), cell([text("Do")], header=true)])])
+    body = node(NodeKind.TableBody, children=[
+        status_row("up to date with 'origin/develop'", "Same commit as at your last fetch", [code("git fetch"), text(" to be sure")]),
+        status_row("ahead of 'origin/develop' by 1 commit", "You have commits the server doesn’t", [code("git push")]),
+        status_row("behind 'origin/develop' by 2 commits", "The server has commits you don’t", [code("git pull")]),
+        status_row("have diverged", "Both sides have new commits", [code("git pull"), text(", then "), code("git push")]),
+    ])
+    return Slide(
+        slug="ahead-behind",
+        title="Ahead, behind, diverged",
+        subtitle="git status compares your branch with origin/<branch>, as of your last fetch.",
+        frame=Frame.Lesson,
+        content=[
+            table([head, body], style="status-table"),
+            callout("If pull asks how to reconcile divergent branches", [code("git pull --no-rebase"), text(" merges. Or set it once: "), code("git config --global pull.rebase false"), text(".")]),
+        ],
+        notes="Read the status message out loud: it nearly always tells you the next command. Stress the first row: up to date only means up to date with the photo. Diverged means you and someone else both committed since your last sync; pull merges the two, then push shares the result. Newer Git versions ask how you want to combine them the first time; the merge option is the one we use in this course.",
+    )

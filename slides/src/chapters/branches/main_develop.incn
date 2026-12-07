@@ -1,0 +1,65 @@
+"""main and develop: commits travel along the branches (as the token animations in Mastering PySpark)."""
+
+from surface import Frame, NodeKind, Slide, Surface, attr, code, line_break, node, text
+from kit import callout, commit, figure, label, line, reveal, stepped, tag_label
+
+def drawn(d: str, style: str) -> Surface:
+    """A path that draws itself while its step plays (pathLength 1 makes the dash animation length-independent)."""
+    return node(NodeKind.SvgPath, style=style, attributes=[attr("d", d), attr("pathLength", "1")])
+
+def token(d: str, step: int) -> Surface:
+    """A dot that travels along `d` while its step plays."""
+    return node(NodeKind.SvgCircle, style=f"md-token md-token-{step}", attributes=[attr("r", "11"), attr("style", "offset-path:path('" + d + "')")])
+
+def pop(shape: Surface, style: str) -> Surface:
+    """Pops in when the travelling dot arrives."""
+    return node(NodeKind.SvgGroup, style="md-pop " + style, children=[shape])
+
+pub def main_develop() -> Slide:
+    key = "main-develop"
+    feature_1 = "M186 210 C230 210 250 350 300 350 L340 350 C390 350 390 210 404 210"
+    feature_2 = "M456 210 C500 210 520 350 570 350 L610 350 C660 350 660 210 674 210"
+    release = "M726 200 C790 180 800 80 854 72"
+    shapes = [
+        label(20, 76, "main", style="lane-label"),
+        label(20, 216, "develop", style="lane-label"),
+        label(20, 356, "features", style="lane-label lane-muted"),
+        line("M186 70 H854", style="lane lane-main"),
+        line("M186 210 H1100", style="lane lane-develop"),
+        commit(160, 70, "v1", style="commit release"),
+        commit(160, 210, "A"),
+        tag_label(1110, 190, 160, "develop"),
+        reveal(1, "A feature branch leaves develop, gets commit B, and merges back as M1", [
+            drawn(feature_1, "lane lane-feature md-draw md-draw-1"),
+            pop(commit(320, 350, "B", style="commit fresh"), "md-pop-1a"),
+            pop(commit(430, 210, "M1", style="commit merge"), "md-pop-1b"),
+            pop(label(320, 398, "feature 1", style="fig-note", anchor="middle"), "md-pop-1a"),
+            token(feature_1, 1),
+        ]),
+        reveal(2, "A second feature branch, commit C, merged back as M2", [
+            drawn(feature_2, "lane lane-feature md-draw md-draw-2"),
+            pop(commit(590, 350, "C", style="commit fresh"), "md-pop-2a"),
+            pop(commit(700, 210, "M2", style="commit merge"), "md-pop-2b"),
+            pop(label(590, 398, "feature 2", style="fig-note", anchor="middle"), "md-pop-2a"),
+            token(feature_2, 2),
+        ]),
+        reveal(3, "A release merges develop into main as v2", [
+            drawn(release, "fig-flow fig-command md-draw md-draw-3"),
+            pop(label(800, 150, "release", style="fig-command-label"), "md-pop-3a"),
+            pop(commit(880, 70, "v2", style="commit release"), "md-pop-3b"),
+            pop(tag_label(940, 50, 140, "main"), "md-pop-3b"),
+            pop(label(1100, 356, "short-lived, one per change", style="fig-note", anchor="end"), "md-pop-3b"),
+            token(release, 3),
+        ]),
+    ]
+    return Slide(
+        slug="main-develop",
+        title="main and develop",
+        subtitle="Two long-lived branches, each with one job.",
+        frame=Frame.Lesson,
+        content=[
+            stepped(figure("main, develop and feature branches", "main holds releases. develop collects finished work. Two feature branches leave develop and merge back into it; a release merges develop into main.", "0 0 1308 410", shapes, key, style="fig-medium"), 3, "main, develop and features"),
+            callout("Never work directly on main or develop", [text("Start your own branch from "), code("develop"), text(", and bring it back with a merge/pull request."), line_break(), text("Some teams only have "), code("main"), text(": the habit is the same.")]),
+        ],
+        notes="Start with the two long-lived lines: main is the released version (what runs in production; older repositories call it master), develop is the integration branch. Click 1: a change leaves develop, becomes commit B on its own branch, and travels back as merge commit M1. Click 2: the next change does the same. Click 3: a release carries develop into main, which becomes v2. Replay plays the whole story. Feature branches are short-lived and belong to one change. How releases are marked and deployed, for example with tags, is a topic for a later chapter.",
+    )

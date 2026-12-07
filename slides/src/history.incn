@@ -1,0 +1,111 @@
+"""Commit-history drawings shared by the local/remote and fetch/pull/push slides.
+
+Every drawing uses the same canvas (1308 × 470): the laptop on the left, the server on the right, and an
+empty gap between them that only a command arrow crosses. Commits sit on one line, branch labels are stacked
+above them, and `origin/…` labels are dashed with a clock and a date: Git’s photo of the server at the last
+fetch. The slides of chapters 02 and 03 reuse it, so the running example reads as one story.
+"""
+
+from surface import Surface
+from kit import arrow, box, choose, clock_icon, commit, label, laptop_icon, line, reveal, server_icon, tag_label
+
+pub model Pointer:
+    pub name: str
+    pub at: int
+    pub row: int = 0
+    pub width: int = 200
+    pub remote: bool = false
+    pub stamp: str = ""
+
+pub model Side:
+    pub commits: list[str]
+    pub subtitle: str
+    pub fresh: int = 99
+    pub pointers: list[Pointer] = []
+    pub note: str = ""
+
+pub model Crossing:
+    pub command: str
+    pub to_laptop: bool
+
+def commit_x(origin: int, index: int) -> int:
+    return origin + 60 + index * 100
+
+def commit_shape(x: int, name: str, fresh: bool) -> list[Surface]:
+    return [commit(x, 370, name, style=choose(fresh, "commit fresh", "commit"))]
+
+def side_shapes(side: Side, origin: int, laptop: bool) -> list[Surface]:
+    zone_style = choose(laptop, "zone", "zone zone-server")
+    title = choose(laptop, "Your laptop", "Server (origin)")
+    mut shapes: list[Surface] = [box(origin, 10, 560, 450, style=zone_style)]
+    if laptop:
+        shapes.append(laptop_icon(origin + 24, 30))
+    else:
+        shapes.append(server_icon(origin + 32, 26))
+    shapes.append(label(origin + 108, 58, title, style="fig-heading"))
+    shapes.append(label(origin + 108, 88, side.subtitle, style="fig-body"))
+    mut index = 0
+    for name in side.commits:
+        x = commit_x(origin, index)
+        if index > 0:
+            shapes.append(line(f"M{x - 74} {370} H{x - 26}"))
+        for shape in commit_shape(x, name, index >= side.fresh):
+            shapes.append(shape)
+        index += 1
+    if side.note != "":
+        shapes.append(label(origin + 560 - 24, 438, side.note, style="fig-note", anchor="end"))
+    # Connectors first, so a label higher up never draws its line across a lower label.
+    for pointer in side.pointers:
+        x = commit_x(origin, pointer.at)
+        top = 270 - pointer.row * 62
+        shapes.append(line(f"M{x} {top + 40} V{370 - 26}", style="fig-pointer"))
+    for pointer in side.pointers:
+        x = commit_x(origin, pointer.at)
+        top = 270 - pointer.row * 62
+        left = x - int(pointer.width / 2)
+        if pointer.remote:
+            shapes.append(tag_label(left, top, pointer.width, pointer.name, style="remote-tag"))
+            if pointer.stamp != "":
+                shapes.append(clock_icon(left + 12, top - 16))
+                shapes.append(label(left + 28, top - 9, pointer.stamp, style="stamp"))
+        else:
+            shapes.append(tag_label(left, top, pointer.width, pointer.name))
+    return shapes
+
+pub def history(laptop: Side, server: Side) -> list[Surface]:
+    mut shapes = side_shapes(laptop, 10, true)
+    for shape in side_shapes(server, 738, false):
+        shapes.append(shape)
+    return shapes
+
+pub def crossing(key: str, move: Crossing) -> list[Surface]:
+    """A command arrow across the gap between laptop and server."""
+    if move.to_laptop:
+        return [
+            arrow("M732 210 H578", key, style="fig-flow fig-command", accent=true),
+            label(654, 190, move.command, style="fig-command-label", anchor="middle"),
+        ]
+    return [
+        arrow("M576 210 H730", key, style="fig-flow fig-command", accent=true),
+        label(654, 190, move.command, style="fig-command-label", anchor="middle"),
+    ]
+
+pub def laptop_half(side: Side) -> list[Surface]:
+    return side_shapes(side, 10, true)
+
+pub def server_half(side: Side) -> list[Surface]:
+    return side_shapes(side, 738, false)
+
+pub def transition(key: str, before: Side, after: Side, server: Side, move: Crossing, description: str, server_after: list[Surface] = []) -> list[Surface]:
+    """The server half stays; the laptop half changes from `before` to `after` in step 1, with the command arrow."""
+    mut shapes: list[Surface] = []
+    if len(server_after) == 0:
+        for shape in server_half(server):
+            shapes.append(shape)
+    else:
+        shapes.append(reveal(1, "The server before", server_half(server), leaving=true))
+        shapes.append(reveal(1, "The server after", server_after))
+    shapes.append(reveal(1, "Before", laptop_half(before), leaving=true))
+    shapes.append(reveal(1, description, laptop_half(after)))
+    shapes.append(reveal(1, move.command, crossing(key, move)))
+    return shapes

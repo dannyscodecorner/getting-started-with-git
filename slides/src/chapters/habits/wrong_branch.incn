@@ -1,0 +1,34 @@
+"""Worked on the wrong branch."""
+
+from surface import Frame, Slide, code, heading, text
+from kit import columns, points, terminal
+
+pub def wrong_branch() -> Slide:
+    return Slide(
+        slug="wrong-branch",
+        title="Oops! … I did it again",
+        title_emphasis="I did it again",
+        subtitle="Worked on the wrong branch? Everyone does. What to do depends on whether you have committed yet.",
+        frame=Frame.Lesson,
+        content=[
+            columns([
+                heading("Not committed yet", level=2),
+                terminal([
+                    "# to a new branch: your changes come along",
+                    "$ git switch -c feature/right-branch ?? Create the right branch here; your uncommitted changes simply come along.",
+                    "# to an existing branch: park, switch, unpark",
+                    "$ git stash ?? Put your uncommitted changes aside for a moment.",
+                    "$ git switch feature/right-branch ?? Go to the branch where the work belongs.",
+                    "$ git stash pop ?? Take the parked changes back out, now on the right branch.",
+                ], style="terminal-small"),
+            ], [
+                heading("Already committed", level=2),
+                points([
+                    [text("Don’t push it.")],
+                    [text("Committed on develop? Do as on slide 20: "), code("git switch -c feature/…"), text(" takes the commit along to a new branch.")],
+                    [text("Anything else: ask a colleague to help you move it ("), code("git cherry-pick"), text("). Nothing you committed is lost.")],
+                ]),
+            ]),
+        ],
+        notes="Yes, the title is a nod to Britney: this happens to everyone, more than once. Uncommitted changes are not part of any branch yet: they belong to your folder, so they travel with you when you create a new branch. stash puts them aside temporarily when the target branch already exists. Once committed, the safest route for beginners is a new branch from where you are, or help from a colleague. Avoid commands found online that start with reset or push --force.",
+    )

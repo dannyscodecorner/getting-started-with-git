@@ -1,0 +1,55 @@
+"""Git is not a shared folder."""
+
+from surface import Frame, Slide, text
+from kit import arrow, callout, card_stack, cloud_icon, figure, label, laptop_icon, box, reveal, server_icon, stepped, two_way
+
+pub def not_shared_folder() -> Slide:
+    key = "shared"
+    mut shapes = [
+        box(10, 10, 620, 450, style="panel panel-wrong"),
+        label(36, 58, "What it feels like", style="fig-heading"),
+        label(604, 62, "✗", style="verdict verdict-wrong", anchor="end"),
+        cloud_icon(320, 175),
+        label(320, 160, "Shared folder", style="fig-heading", anchor="middle"),
+        label(320, 192, "report.sql", style="fig-body", anchor="middle"),
+        two_way("M120 318 V226", key),
+        two_way("M320 318 V226", key),
+        two_way("M520 318 V226", key),
+        laptop_icon(88, 330),
+        laptop_icon(288, 330),
+        laptop_icon(488, 330),
+        label(320, 430, "Everyone works in the same files.", style="fig-body", anchor="middle"),
+        label(320, 452, "Changes appear by themselves.", style="fig-note", anchor="middle"),
+        box(678, 10, 620, 450, style="panel panel-right"),
+        label(704, 58, "How Git works", style="fig-heading"),
+        label(1272, 62, "✓", style="verdict verdict-right", anchor="end"),
+        laptop_icon(712, 96),
+        label(790, 128, "Your laptop", style="fig-body"),
+        server_icon(1066, 90),
+        label(1126, 128, "Server", style="fig-body"),
+    ]
+    for shape in card_stack(706, 210, 200, 120, ["A", "B", "C", "D", "E"], "Full history"):
+        shapes.append(shape)
+    for shape in card_stack(1060, 210, 200, 120, ["A", "B", "C", "D", "E"], "Full history"):
+        shapes.append(shape)
+    shapes.append(label(988, 400, "Two full copies.", style="fig-body", anchor="middle"))
+    shapes.append(label(988, 430, "Nothing moves until you say so.", style="fig-body strong", anchor="middle"))
+    shapes.append(reveal(1, "git push sends commits from the laptop to the server", [
+        arrow("M948 236 H1052", key, style="fig-flow fig-command", accent=true),
+        label(1000, 222, "git push", style="fig-command-label", anchor="middle"),
+    ]))
+    shapes.append(reveal(2, "git fetch brings commits from the server to the laptop", [
+        arrow("M1052 300 H948", key, style="fig-flow fig-command", accent=true),
+        label(1000, 290, "git fetch", style="fig-command-label", anchor="middle"),
+    ]))
+    return Slide(
+        slug="not-shared-folder",
+        title="It’s not a shared folder",
+        subtitle="Git does not sync. Your laptop and the server each keep a complete copy.",
+        frame=Frame.Lesson,
+        content=[
+            stepped(figure("A shared folder versus Git", "Left, crossed out: one shared folder in the cloud with live two-way arrows to three laptops. Right, ticked: a laptop and a server, each with its own full history and nothing in between. Step 1 adds a git push arrow from laptop to server, step 2 a git fetch arrow back.", "0 0 1308 470", shapes, key, style="fig-tall"), 2, "Shared folder versus two full copies"),
+            callout("So", [text("If you didn’t push, nobody else has it. If you didn’t fetch, you haven’t seen what others did.")]),
+        ],
+        notes="Ask the group which picture they had in mind. Most people say the left one: a OneDrive-style folder where changes appear by themselves. That is why Git surprises them. Then click: only a command moves commits across, push in one direction, fetch in the other. The right picture also explains why Git works offline: the laptop has the full history.",
+    )

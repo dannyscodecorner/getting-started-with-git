@@ -1,0 +1,48 @@
+"""origin is an address, not a connection."""
+
+from surface import Frame, Slide, Surface, text
+from kit import arrow, box, callout, card_stack, columns, figure, label, laptop_icon, reveal, server_icon, stepped, terminal
+
+pub def origin_address() -> Slide:
+    key = "origin"
+    mut shapes = [
+        box(10, 10, 560, 340, style="zone"),
+        laptop_icon(34, 30),
+        label(118, 62, "Your laptop", style="fig-heading"),
+        box(738, 10, 560, 340, style="zone zone-server"),
+        server_icon(762, 26),
+        label(826, 62, "Server", style="fig-heading"),
+    ]
+    for shape in card_stack(900, 160, 220, 100, ["A", "B", "C", "D", "E"], "Full history"):
+        shapes.append(shape)
+    mut copied: list[Surface] = []
+    for shape in card_stack(150, 160, 220, 100, ["A", "B", "C", "D", "E"], "Full history"):
+        copied.append(shape)
+    copied.append(box(20, 286, 540, 44, style="address"))
+    copied.append(label(290, 314, "origin = github.com/you/getting-started-with-git", style="address-text", anchor="middle"))
+    shapes.append(reveal(1, "git clone copies the whole history and writes down the address as origin", copied))
+    # The clone arrow appears in step 1 and is gone again in step 2.
+    shapes.append(reveal(1, "The clone arrow", [reveal(2, "After the clone there is no connection left", [
+        arrow("M730 200 H578", key, style="fig-flow fig-command", accent=true),
+        label(654, 180, "git clone", style="fig-command-label", anchor="middle"),
+    ], leaving=true)]))
+    shapes.append(reveal(2, "Nothing in between", [label(654, 206, "nothing", style="fig-note", anchor="middle"), label(654, 230, "in between", style="fig-note", anchor="middle")]))
+    return Slide(
+        slug="origin-address",
+        title="origin: an address, not a connection",
+        subtitle="git clone copies the whole repository and writes down where it came from, under the name origin.",
+        frame=Frame.Lesson,
+        content=[
+            stepped(figure("Cloning", "The server holds the full history. git clone copies all of it to your laptop and stores the server’s address under the name origin. Afterwards the arrow is gone: there is no connection between the two copies.", "0 0 1308 360", shapes, key, style="fig-medium"), 2, "Clone, then no connection"),
+            columns([
+                terminal([
+                    "$ git remote -v ?? Show the remotes this repository knows about: here only origin, the address you cloned from.",
+                    "origin  https://github.com/you/getting-started-with-git.git (fetch)",
+                    "origin  https://github.com/you/getting-started-with-git.git (push)",
+                ], style="terminal-small"),
+            ], [
+                callout("Remember", [text("Your laptop only knows what it saw the last time it talked to origin.")]),
+            ], style="columns-terminal"),
+        ],
+        notes="Step 1: git clone copies the complete history, not just the files, and writes down the address. Step 2: the arrow disappears. That is the important part: origin is an entry in an address book. Git does not stay connected, and does not get notified when the server changes. This is the key to “behind”: Git cannot know about new work on the server until you ask with fetch or pull.",
+    )

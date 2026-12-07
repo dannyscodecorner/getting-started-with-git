@@ -1,0 +1,13 @@
+"""Teaching order for chapter 06."""
+
+from surface import Chapter
+from chapters.wrap_up.cheat_sheet import cheat_sheet
+from chapters.wrap_up.practice import practice
+from chapters.wrap_up.closing import closing
+
+pub def chapter() -> Chapter:
+    return Chapter(number="06", title="WRAP-UP", first_page=30, slides=[
+        cheat_sheet(),
+        practice(),
+        closing(),
+    ])

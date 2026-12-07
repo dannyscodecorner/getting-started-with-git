@@ -1,0 +1,56 @@
+"""Why version control."""
+
+from surface import Frame, Slide, Surface, group, paragraph, span, strong, text
+from kit import box, figure, file_row, label
+
+def benefit(title: str, line: str) -> Surface:
+    return group([strong(title), span(line)], style="benefit")
+
+pub def why_version_control() -> Slide:
+    key = "why-vc"
+    mut shapes: list[Surface] = [
+        box(10, 10, 620, 300, style="panel panel-wrong"),
+        label(36, 54, "Without version control", style="fig-heading"),
+        label(604, 58, "✗", style="verdict verdict-wrong", anchor="end"),
+    ]
+    names = ["report.sql", "report_final.sql", "report_final_v2.sql", "report_final_v2_REAL.sql", "report_final_v2_REAL_sam_DO_NOT_TOUCH.sql"]
+    mut y = 108
+    for name in names:
+        shapes.append(file_row(44, y, name))
+        y += 42
+    for shape in [
+        box(678, 10, 620, 300, style="panel panel-right"),
+        label(704, 54, "With Git", style="fig-heading"),
+        label(1272, 58, "✓", style="verdict verdict-right", anchor="end"),
+        label(704, 100, "$ git log", style="fig-command-label"),
+    ]:
+        shapes.append(shape)
+    log = [
+        ["e4f5a6b", "Fix the March total", "Sam · today"],
+        ["a1b2c3d", "Add February", "Robin · Mon"],
+        ["9f8e7d6", "Rename the total column", "Alex · Fri"],
+        ["5c4b3a2", "First version of the report", "Sam · last week"],
+    ]
+    mut row = 150
+    for entry in log:
+        shapes.append(label(704, row, entry[0], style="log-hash"))
+        shapes.append(label(810, row, entry[1], style="log-message"))
+        shapes.append(label(1272, row, entry[2], style="log-author", anchor="end"))
+        row += 40
+    return Slide(
+        slug="why-version-control",
+        title="Why version control?",
+        subtitle="Every project changes. Version control keeps every version, and tells you who changed what, when and why.",
+        frame=Frame.Lesson,
+        content=[
+            figure("A folder of copies versus a history", "Left, crossed out: a folder with report.sql, report_final.sql, report_final_v2.sql, report_final_v2_REAL.sql and report_final_v2_REAL_sam_DO_NOT_TOUCH.sql. Right, ticked: git log with one line per change, each with an id, a message, an author and a date.", "0 0 1308 320", shapes, key, style="fig-short-wide"),
+            group([
+                benefit("History", "every version kept; go back any time"),
+                benefit("Who and why", "an author and a message on every change"),
+                benefit("Parallel work", "branches, not “don’t touch that file”"),
+                benefit("Review", "merge/pull requests and pipelines"),
+                benefit("Safety", "every clone is a full backup"),
+            ], style="benefits"),
+        ],
+        notes="Ask who has ever had a folder like the one on the left. Everybody has. Which file is the real one? Who changed what, and why? Can you go back to last Tuesday? Version control answers all of that, for every file in the project, without renaming anything. The five tiles are what we get from it; the rest of the course shows how.",
+    )

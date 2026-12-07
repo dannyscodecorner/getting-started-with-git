@@ -1,0 +1,37 @@
+"""Commits are snapshots."""
+
+from surface import Frame, Slide, text
+from kit import arrow, callout, commit, figure, label, line, tag_label
+
+pub def snapshots() -> Slide:
+    key = "snapshots"
+    return Slide(
+        slug="snapshots",
+        title="Git saves snapshots",
+        subtitle="A commit is a snapshot of all your files, with a message, an author and a pointer to the commit before it.",
+        frame=Frame.Lesson,
+        content=[
+            figure("Four commits in a row", "Commits A, B, C and D on a line. Each commit points back to its parent. The branch label develop and HEAD point at D, the newest commit.", "0 0 1308 330", [
+                label(40, 40, "older", style="fig-note"),
+                label(1268, 40, "newer", style="fig-note", anchor="end"),
+                arrow("M422 230 H226", key),
+                arrow("M722 230 H526", key),
+                arrow("M1022 230 H826", key),
+                commit(190, 230, "A"),
+                commit(490, 230, "B"),
+                commit(790, 230, "C"),
+                commit(1090, 230, "D"),
+                label(190, 300, "Add report", style="fig-body", anchor="middle"),
+                label(490, 300, "Fix totals", style="fig-body", anchor="middle"),
+                label(790, 300, "Rename column", style="fig-body", anchor="middle"),
+                label(1090, 300, "Add tests", style="fig-body", anchor="middle"),
+                label(640, 205, "each commit points to its parent", style="fig-note", anchor="middle"),
+                line("M1090 164 V204", style="fig-pointer"),
+                line("M1090 100 V124", style="fig-pointer"),
+                tag_label(1000, 124, 180, "develop"),
+                tag_label(1030, 60, 120, "HEAD", style="head-tag"),
+            ], key),
+            callout("Good to know", [text("Commits are not edited in place. New work always means new commits on top of the history.")]),
+        ],
+        notes="The history is a chain. Every commit knows its parent, which is how Git can compare and combine work later. The letters stand in for the long commit ids you see in git log. Point at develop and HEAD: we explain both on the next slide.",
+    )

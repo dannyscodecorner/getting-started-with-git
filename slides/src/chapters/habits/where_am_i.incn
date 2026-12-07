@@ -1,0 +1,35 @@
+"""Where am I?"""
+
+from surface import Frame, Slide, code, strong, text
+from kit import columns, points, terminal
+
+pub def where_am_i() -> Slide:
+    return Slide(
+        slug="where-am-i",
+        title="First, always: where am I?",
+        title_emphasis="where am I?",
+        subtitle="Two commands tell you which branch you are on and how it relates to the server.",
+        frame=Frame.Lesson,
+        content=[
+            terminal([
+                "$ git status ?? Your current branch, what you changed, and ahead/behind compared with the photo.",
+                "On branch feature/add-report",
+                "Your branch is ahead of 'origin/feature/add-report' by 1 commit.",
+                "$ git branch -vv ?? All your local branches; * is where you are; [ ] shows the photo each one compares with.",
+                "  develop             a1b2c3d [origin/develop: behind 3] Add tests",
+                "* feature/add-report  e4f5a6b [origin/feature/add-report: ahead 1] Add monthly report",
+            ], style="terminal-wide"),
+            columns([
+                points([
+                    [code("*"), text(" marks the branch you are on")],
+                    [text("ahead / behind compare with the photo: "), strong("fetch first")],
+                ]),
+            ], [
+                points([
+                    [strong("VS Code: "), text("the branch name is in the bottom-left corner; ↓3 ↑1 next to it means 3 behind, 1 ahead")],
+                    [strong("Sync Changes "), text("is pull, then push")],
+                ]),
+            ]),
+        ],
+        notes="Make this a reflex before every pull, push or switch. git branch -vv shows all your local branches at once, with the photo they compare against. Here develop is 3 behind: pull it before you start new work. In VS Code the same information sits in the status bar.",
+    )

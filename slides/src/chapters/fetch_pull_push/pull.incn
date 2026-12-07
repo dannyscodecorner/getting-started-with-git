@@ -1,0 +1,32 @@
+"""git pull."""
+
+from surface import Frame, Slide, text
+from kit import callout, figure, stepped
+from history import Crossing, Pointer, Side, transition
+
+pub def pull() -> Slide:
+    key = "pull"
+    drawing = transition(key,
+        Side(commits=["A", "B", "C", "D", "E"], subtitle="Before: develop is 2 commits behind", fresh=3, pointers=[
+            Pointer(name="develop", at=2),
+            Pointer(name="origin/develop", at=4, row=1, remote=true, stamp="as of Tue 15:02"),
+        ]),
+        Side(commits=["A", "B", "C", "D", "E"], subtitle="After: develop is up to date; your files changed", fresh=3, pointers=[
+            Pointer(name="develop", at=4),
+            Pointer(name="origin/develop", at=4, row=1, remote=true, stamp="as of Tue 15:20"),
+        ]),
+        Side(commits=["A", "B", "C", "D", "E"], subtitle="develop has D and E", fresh=3, pointers=[Pointer(name="develop", at=4)]),
+        Crossing(command="git pull", to_laptop=true),
+        "After git pull: develop moved to E, together with origin/develop",
+    )
+    return Slide(
+        slug="pull",
+        title="git pull: bring it into your branch",
+        subtitle="Fetch, then merge origin/<branch> into the branch you are on. Now your files change too.",
+        frame=Frame.Lesson,
+        content=[
+            stepped(figure("git pull", "Before: develop on C, origin/develop on E. After git pull: develop and origin/develop are both on E, and the folder shows snapshot E.", "0 0 1308 470", drawing, key, style="fig-tall"), 1, "Pulling moves your branch"),
+            callout("Check first", [text("Pull only updates the branch you are on. Run git status first, so you know which one that is.")]),
+        ],
+        notes="Pull is fetch plus merge. Here the merge is simple: develop had no commits of its own, so its label just moves forward to E (Git calls this a fast-forward). Because develop moved, your folder now shows snapshot E. A common trap: pulling while you are on the wrong branch merges the server’s version into that wrong branch.",
+    )

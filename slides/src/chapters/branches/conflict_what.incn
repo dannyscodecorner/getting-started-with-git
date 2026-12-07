@@ -1,0 +1,45 @@
+"""What a conflict is."""
+
+from surface import Frame, Slide, Surface, line_break, text
+from kit import arrow, box, callout, figure, label, reveal, stepped
+
+def version_card(x: int, y: int, title: str, value: str, style: str) -> list[Surface]:
+    return [
+        box(x, y, 380, 104, style=style),
+        label(x + 22, y + 38, title, style="fig-heading"),
+        label(x + 22, y + 78, value, style="code-line"),
+    ]
+
+pub def conflict_what() -> Slide:
+    key = "conflict"
+    mut shapes: list[Surface] = []
+    for shape in version_card(464, 10, "Where you both started", "select 'March', 143", "version"):
+        shapes.append(shape)
+    mut changes: list[Surface] = [
+        arrow("M560 116 C520 150 380 150 330 186", key),
+        arrow("M748 116 C788 150 928 150 978 186", key),
+    ]
+    for shape in version_card(60, 190, "Your branch", "select 'March', 150", "version version-yours"):
+        changes.append(shape)
+    for shape in version_card(868, 190, "develop · a colleague", "select 'March', 140", "version version-theirs"):
+        changes.append(shape)
+    shapes.append(reveal(1, "You and a colleague each change the same line", changes))
+    mut clash: list[Surface] = [
+        arrow("M250 296 C250 340 350 352 408 352", key, style="fig-flow fig-command", accent=true),
+        arrow("M1058 296 C1058 340 958 352 900 352", key, style="fig-flow fig-command", accent=true),
+        box(414, 316, 480, 76, style="clash"),
+        label(654, 348, "git merge: same line, two versions", style="fig-heading", anchor="middle"),
+        label(654, 378, "Git can’t choose → conflict", style="clash-text", anchor="middle"),
+    ]
+    shapes.append(reveal(2, "Merging them: Git cannot choose between the two versions", clash))
+    return Slide(
+        slug="conflict-what",
+        title="What is a conflict?",
+        subtitle="Two branches changed the same lines since they split. Git won’t guess which version is right.",
+        frame=Frame.Lesson,
+        content=[
+            stepped(figure("How a conflict happens", "Both branches start from a line that says March, 143. On your branch it becomes 150, on develop a colleague makes it 140. When you merge, Git finds two different versions of the same line and cannot choose: a conflict.", "0 0 1308 400", shapes, key, style="fig-medium"), 2, "Same line, two versions"),
+            callout("Good to know", [text("Changes to different lines, or different files, merge automatically. Only lines changed on both sides need you."), line_break(), text("Small branches and merging develop in often keep conflicts small and rare.")]),
+        ],
+        notes="A conflict is not an error and not a broken repository. Git compares both versions with the point where the branches split. Where only one side changed something, Git takes that change. Where both sides changed the same lines differently, it stops and asks you. A conflict can also happen when one side edits a file the other side deleted.",
+    )

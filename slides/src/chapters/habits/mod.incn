@@ -1,0 +1,13 @@
+"""Teaching order for chapter 05."""
+
+from surface import Chapter
+from chapters.habits.where_am_i import where_am_i
+from chapters.habits.wrong_branch import wrong_branch
+from chapters.habits.push_rejected import push_rejected
+
+pub def chapter() -> Chapter:
+    return Chapter(number="05", title="EVERYDAY HABITS", first_page=27, slides=[
+        where_am_i(),
+        wrong_branch(),
+        push_rejected(),
+    ])

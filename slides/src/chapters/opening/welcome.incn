@@ -1,0 +1,26 @@
+"""Welcome slide."""
+
+from surface import Frame, Slide, emphasis, group, image, line_break, prose, rich_heading, text
+from kit import eyebrow, footer_line
+
+pub def welcome() -> Slide:
+    return Slide(
+        slug="welcome",
+        title="Getting started with Git",
+        frame=Frame.Composed,
+        styles="slide dark",
+        content=[
+            eyebrow("DCC / GIT ESSENTIALS"),
+            group([
+                group([
+                    prose("A CRASH COURSE", style="kicker"),
+                    rich_heading([text("Getting started"), line_break(), emphasis("with Git")], level=1),
+                    prose("How Git works, and how you work with it", style="lead"),
+                    prose("Danny Meijer", style="byline"),
+                ]),
+                image("assets/dcc-logo.svg", "Danny’s Code Corner logo"),
+            ], style="cover"),
+            footer_line("1"),
+        ],
+        notes="Welcome. This hour is about a solid mental model of Git: what it stores, where your work lives, and how it moves between your laptop and the server; the commands follow from the model. Ask who has been stuck on a branch that was ‘behind’, or on a rejected push: by the end we will know exactly why that happens. The goal: you can always answer three questions. Which branch am I on? Is it up to date? Where will my work go? They come back on the last slide.",
+    )

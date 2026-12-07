@@ -1,0 +1,15 @@
+"""Teaching order for chapter 03."""
+
+from surface import Chapter
+from chapters.fetch_pull_push.fetch import fetch
+from chapters.fetch_pull_push.pull import pull
+from chapters.fetch_pull_push.push import push
+from chapters.fetch_pull_push.ahead_behind import ahead_behind
+
+pub def chapter() -> Chapter:
+    return Chapter(number="03", title="FETCH, PULL AND PUSH", first_page=15, slides=[
+        fetch(),
+        pull(),
+        push(),
+        ahead_behind(),
+    ])

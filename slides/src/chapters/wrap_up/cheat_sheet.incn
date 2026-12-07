@@ -1,0 +1,25 @@
+"""Cheat sheet."""
+
+from surface import Frame, Slide, code, text
+from components import Takeaway, recap_table
+
+pub def cheat_sheet() -> Slide:
+    return Slide(
+        slug="cheat-sheet",
+        title="Cheat sheet",
+        frame=Frame.Recap,
+        styles="",
+        content=[
+            recap_table([
+                Takeaway(label="repo", explanation=[text("A project folder plus its full history, in "), code(".git"), text(". Your laptop and the server each have one.")]),
+                Takeaway(label="git status", explanation=[text("Which branch, what changed, ahead or behind")]),
+                Takeaway(label="git fetch", explanation=[text("Update the "), code("origin/"), text(" photos; nothing else")]),
+                Takeaway(label="git pull", explanation=[text("Fetch, then merge into the branch you are on")]),
+                Takeaway(label="git push", explanation=[text("Send your commits; the first time "), code("git push -u origin <branch>")]),
+                Takeaway(label="git switch", explanation=[code("git switch <branch>"), text(" to change, "), code("git switch -c <new>"), text(" to create")]),
+                Takeaway(label="git branch -vv", explanation=[text("All your branches, with ahead and behind")]),
+                Takeaway(label="git log --graph", explanation=[code("git log --oneline --graph --all"), text(": see the history")]),
+            ], "Git commands used in this course"),
+        ],
+        notes="Leave this slide up during the hands-on missions.",
+    )

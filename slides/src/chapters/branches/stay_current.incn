@@ -1,0 +1,53 @@
+"""Keeping your branch up to date: shooting at a moving target."""
+
+from surface import Frame, Slide, Surface, code, strong, text
+from kit import arrow, box, columns, figure, label, line, points, reveal, stepped, target, terminal
+
+pub def stay_current() -> Slide:
+    key = "moving"
+    mut shapes: list[Surface] = [
+        line("M120 92 H1200", style="target-track"),
+        arrow("M1160 92 H1240", key),
+        label(1250, 162, "develop keeps moving →", style="fig-note", anchor="end"),
+        box(40, 196, 300, 64, style="aim-from"),
+        label(190, 236, "your branch", style="fig-heading", anchor="middle"),
+        label(260, 34, "when you branched", style="fig-note", anchor="middle"),
+        line("M190 196 L252 130", style="aim-old"),
+        target(260, 92, style="target target-ghost"),
+    ]
+    shapes.append(reveal(1, "While you work, develop moves on", [target(260, 92)], leaving=true))
+    shapes.append(reveal(1, "develop has moved on to where it is now", [
+        target(700, 92, style="target target-ghost"),
+        target(1120, 92),
+        label(1120, 34, "develop now", style="fig-note", anchor="middle"),
+        label(300, 172, "← you still aim at an old photo", style="fig-callout-text"),
+    ]))
+    shapes.append(reveal(2, "git fetch and git merge origin/develop: re-aim at where develop is now", [
+        arrow("M340 228 C640 228 960 200 1086 118", key, style="fig-flow fig-command", accent=true),
+        label(800, 286, "git fetch + git merge origin/develop: re-aim", style="fig-command-label", anchor="middle"),
+    ]))
+    return Slide(
+        slug="stay-current",
+        title="Keeping your branch up to date",
+        subtitle="You are shooting at a moving target: develop moves on while you work. Re-aim regularly.",
+        frame=Frame.Lesson,
+        content=[
+            stepped(figure("Shooting at a moving target", "develop is a target that keeps moving to the right. Your branch aims at where develop was when you branched. After git fetch and git merge origin/develop, it aims at where develop is now.", "0 0 1308 300", shapes, key, style="fig-short"), 2, "A moving target"),
+            columns([
+                terminal([
+                    "$ git switch feature/add-report ?? Make sure you are on your own branch.",
+                    "$ git fetch ?? Update the photo: origin/develop now shows the server’s latest develop.",
+                    "$ git merge origin/develop ?? Bring that latest develop into your branch. Your local develop may be old, so use the photo.",
+                    "# solve conflicts if Git reports any, commit, then:",
+                    "$ git push ?? Share the merged result on your branch.",
+                ], style="terminal-small"),
+            ], [
+                points([
+                    [strong("Merge origin/develop, "), text("not develop: your local develop is an older photo.")],
+                    [strong("When? "), text("Before you open a merge/pull request, and when it shows conflicts.")],
+                    [strong("Wait longer, miss further. "), text("That is where conflicts come from: next two slides.")],
+                ], style="points-compact"),
+            ], style="columns-wide-left"),
+        ],
+        notes="The analogy: develop is a moving target, and you aim using a photo of where it was. Step 1: while you work, develop moves on; you are still aiming at Monday’s position. Step 2: fetch updates the photo, and merging origin/develop re-aims your branch at where develop is now. The longer you wait, the further develop has moved, and the bigger the correction: that is where conflicts come from. Merging your local develop would re-aim at an old photo.",
+    )

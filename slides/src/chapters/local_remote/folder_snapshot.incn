@@ -1,0 +1,53 @@
+"""The working folder shows one snapshot."""
+
+from surface import Frame, Slide, text
+from kit import arrow, box, callout, figure, file_row, folder_shape, label, line, reveal, stepped, tag_label
+
+pub def folder_snapshot() -> Slide:
+    key = "folder"
+    mut shapes = [label(40, 34, "Repository (.git) · the history", style="fig-heading")]
+    names = ["A", "B", "C", "D", "E"]
+    mut index = 0
+    for name in names:
+        x = 40 + index * 240
+        if index > 0:
+            shapes.append(line(f"M{x - 70} 108 H{x}"))
+        shapes.append(box(x, 60, 170, 96, style="snapshot"))
+        shapes.append(label(x + 85, 120, name, style="snapshot-title", anchor="middle"))
+        index += 1
+    for shape in [
+        tag_label(525, 172, 160, "develop"),
+        tag_label(965, 172, 240, "feature/add-report"),
+        line("M605 156 V172", style="fig-pointer"),
+        line("M1085 156 V172", style="fig-pointer"),
+        folder_shape(300, 296, 700, 192),
+        label(330, 362, "Working folder · what you see in VS Code", style="fig-heading"),
+        file_row(340, 456, "README.md"),
+    ]:
+        shapes.append(shape)
+    shapes.append(reveal(1, "Before: HEAD on feature/add-report, the folder shows snapshot E", [
+        line("M1085 212 V226", style="fig-pointer"),
+        tag_label(1025, 226, 120, "HEAD", style="head-tag"),
+        arrow("M1085 266 V408 H1008", key, style="fig-flow fig-dashed"),
+        file_row(340, 416, "report.sql · version 2"),
+        file_row(680, 416, "summary.sql", style="file file-new"),
+    ], leaving=true))
+    shapes.append(reveal(1, "git switch develop: HEAD moves to C and the folder shows snapshot C", [
+        line("M605 212 V226", style="fig-pointer"),
+        tag_label(545, 226, 120, "HEAD", style="head-tag"),
+        arrow("M605 266 V314", key, style="fig-flow fig-dashed"),
+        file_row(340, 416, "report.sql · version 1", style="file file-changed"),
+        label(680, 416, "summary.sql is not in C", style="fig-note"),
+        label(40, 300, "$ git switch develop", style="fig-command-label"),
+    ]))
+    return Slide(
+        slug="folder-snapshot",
+        title="Your folder is one snapshot of the repository",
+        subtitle="The repository is the history in .git. The files you see are the snapshot HEAD points at.",
+        frame=Frame.Lesson,
+        content=[
+            stepped(figure("The working folder and the repository", "Five snapshot cards A to E in the repository, with develop on C and feature/add-report on E. In front, the working folder. With HEAD on feature/add-report the folder shows report.sql version 2, README.md and summary.sql. After git switch develop, HEAD is on C: report.sql is version 1 and summary.sql is gone.", "0 0 1308 496", shapes, key, style="fig-tall"), 1, "Switching changes what the folder shows"),
+            callout("Good to know", [text("Changing files in your folder does not change the history. Only a commit adds to it.")]),
+        ],
+        notes="This is where “Git is files and folders” breaks. The folder is a view of one snapshot, not the store. Click: git switch develop moves HEAD to C, so the folder now shows C. A file changes back to an older version and summary.sql disappears, because it did not exist yet in C. Nothing is lost: switch back and it returns. This is also why you should commit (or stash) before you switch.",
+    )

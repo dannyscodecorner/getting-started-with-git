@@ -1,0 +1,62 @@
+"""Four places your work can be."""
+
+from surface import Frame, Slide, Surface, code, text
+from kit import arrow, box, callout, change_card, figure, label, laptop_icon, reveal, server_icon, stepped
+
+def place(x: int, w: int, title: str, body: str) -> list[Surface]:
+    return [
+        box(x, 130, w, 170, style="place"),
+        label(x + 22, 172, title, style="fig-heading"),
+        label(x + 22, 204, body, style="fig-body"),
+    ]
+
+pub def four_places() -> Slide:
+    key = "places"
+    card = "report.sql · +1 line"
+    mut shapes = [
+        box(10, 10, 930, 450, style="zone"),
+        laptop_icon(34, 30),
+        label(118, 62, "Your laptop", style="fig-heading"),
+        box(968, 10, 330, 450, style="zone zone-server"),
+        server_icon(992, 26),
+        label(1056, 62, "Server", style="fig-heading"),
+    ]
+    for part in [
+        place(40, 260, "Working folder", "the files you edit"),
+        place(345, 260, "Staging area", "for the next commit"),
+        place(650, 260, "Your repository", "all commits, in .git"),
+        place(998, 270, "origin", "the copy on the server"),
+    ]:
+        for shape in part:
+            shapes.append(shape)
+    for shape in change_card(70, 230, card):
+        shapes.append(shape)
+    mut added = [arrow("M302 260 H343", key, style="fig-flow fig-command", accent=true), label(322, 118, "git add", style="fig-command-label", anchor="middle")]
+    # The staged card appears with git add and disappears again with git commit.
+    added.append(reveal(2, "The staging area is empty after the commit", change_card(375, 230, card), leaving=true))
+    shapes.append(reveal(1, "git add: the change is staged", added))
+    mut committed = [arrow("M607 260 H648", key, style="fig-flow fig-command", accent=true), label(627, 118, "git commit", style="fig-command-label", anchor="middle")]
+    for shape in change_card(680, 230, card):
+        committed.append(shape)
+    shapes.append(reveal(2, "git commit: the change is in your repository, the staging area is empty again", committed))
+    mut pushed = [arrow("M912 260 H996", key, style="fig-flow fig-command", accent=true), label(954, 118, "git push", style="fig-command-label", anchor="middle")]
+    for shape in change_card(1033, 230, card):
+        pushed.append(shape)
+    shapes.append(reveal(3, "git push: the change is on the server too", pushed))
+    shapes.append(reveal(4, "The way back: git fetch brings commits from the server, git switch or git merge puts them in your folder", [
+        arrow("M1133 302 V350 H840 V306", key, style="fig-flow fig-command", accent=true),
+        label(986, 380, "git fetch", style="fig-command-label", anchor="middle"),
+        arrow("M720 302 V410 H170 V306", key, style="fig-flow fig-command", accent=true),
+        label(445, 440, "git switch · git merge", style="fig-command-label", anchor="middle"),
+    ]))
+    return Slide(
+        slug="four-places",
+        title="Four places your work can be",
+        subtitle="A change travels from your folder to the server in steps. At every moment you can say where it is.",
+        frame=Frame.Lesson,
+        content=[
+            stepped(figure("Four places", "Your laptop holds the working folder, the staging area and your repository; the server holds origin. A change to report.sql starts in the working folder, is staged with git add, committed with git commit into your repository, and sent to the server with git push. The way back: git fetch from the server into your repository, then git switch or git merge into your folder.", "0 0 1308 470", shapes, key, style="fig-tall"), 4, "A change travelling through the four places"),
+            callout("Shortcut", [code("git pull"), text(" = "), code("git fetch"), text(" + "), code("git merge"), text(": it updates your repository and your folder in one go.")]),
+        ],
+        notes="Keep asking “where is my change now?” After editing: only in the folder, not in the history at all. After git add: staged, waiting for the next commit. After git commit: in your repository, but only on this laptop. After git push: also on the server, so colleagues and the website can see it. The last step shows the way back, which the next chapter covers in detail.",
+    )

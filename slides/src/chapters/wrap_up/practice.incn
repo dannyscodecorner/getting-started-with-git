@@ -1,0 +1,24 @@
+"""Hands-on missions on your own fork."""
+
+from surface import Frame, Slide, code, strong, text
+from kit import callout, steps
+
+pub def practice() -> Slide:
+    return Slide(
+        slug="practice",
+        title="Now you try",
+        subtitle="Fork the course repository, clone your fork, and follow the missions in PRACTICE.md.",
+        frame=Frame.Lesson,
+        content=[
+            steps([
+                [strong("Fork and clone. "), text("Untick “Copy the main branch only”. Then "), code("git status"), text(", "), code("git remote -v"), text(", "), code("git branch -a"), text(".")],
+                [strong("Be the colleague. "), text("Edit a file on GitHub, then fetch, check the status, and pull.")],
+                [strong("Start new work. "), text("Branch off develop, commit, push with -u.")],
+                [strong("Get rejected. "), text("Edit your branch on GitHub, then push from your laptop. Pull, push.")],
+                [strong("Protect develop. "), text("Switch protection on, push to develop, move the commit to a new branch.")],
+                [strong("Finish. "), text("Merge/pull requests into your own fork, merge commit, pull, clean up.")],
+            ], style="steps-missions"),
+            callout("Watch the target", [text("In a fork, a new pull request points at the original repository by default. Switch it to your own fork.")]),
+        ],
+        notes="About 20 minutes. Walk around. Before each command, ask the learner what they expect git status to say. The instructions, with every command, are in PRACTICE.md. Missions 5 and 6 can be finished after the session.",
+    )

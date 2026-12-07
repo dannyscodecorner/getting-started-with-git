@@ -1,0 +1,37 @@
+"""Git versus GitHub and GitLab."""
+
+from surface import Frame, Slide, code, group, heading, span, strong, text
+from kit import callout, columns, points
+
+pub def git_vs_hosting() -> Slide:
+    return Slide(
+        slug="git-vs-hosting",
+        title="Git is not GitHub (or GitLab)",
+        subtitle="Git is a program on your computer. GitHub and GitLab are websites that host Git repositories.",
+        frame=Frame.Lesson,
+        content=[
+            columns([
+                heading("Git", level=2),
+                points([
+                    [text("A program you install: "), code("git")],
+                    [text("Keeps the full history of a project in a hidden "), code(".git"), text(" folder")],
+                    [text("Works offline: commit, branch, look back in history")],
+                    [text("Free and open source")],
+                ]),
+            ], [
+                heading("Git servers", level=2),
+                points([
+                    [text("A server that stores a copy of your repository")],
+                    [text("Adds collaboration: merge/pull requests, reviews, pipelines, branch protection, permissions")],
+                    [text("You talk to it with "), code("fetch"), text(", "), code("pull"), text(" and "), code("push")],
+                ]),
+            ], style="versus"),
+            group([
+                span("Git servers you may meet", style="providers-label"),
+                span("GitHub"), span("GitLab"), span("Bitbucket"), span("Azure Repos"), span("Gitea"), span("Forgejo · Codeberg"),
+                span("Some, like GitLab and Gitea, can also run on your company’s own servers.", style="providers-note"),
+            ], style="providers"),
+            callout("Same idea, two names", [strong("Merge request"), text(" (GitLab) and "), strong("pull request"), text(" (GitHub, Bitbucket) are the same thing: a feature of the website, not of Git.")]),
+        ],
+        notes="The course writes merge/pull request, so both audiences recognise it. Most confusion starts here: “I committed, why can’t my colleague see it?” Because committing happens on your laptop. Git itself has no idea about reviews, pipelines or protected branches: those are features of the website that hosts the repository. Only push sends your work to that website.",
+    )

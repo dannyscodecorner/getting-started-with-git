@@ -1,0 +1,26 @@
+"""Repository: a definition."""
+
+from surface import Frame, Slide, code, emphasis, group, heading, line_break, paragraph, span, strong, text
+
+pub def repository() -> Slide:
+    return Slide(
+        slug="repository-definition",
+        title="Repository — a definition",
+        frame=Frame.Definition,
+        content=[
+            group([
+                heading("repository", level=1),
+                paragraph([span("/rɪˈpɒzɪtəri/"), emphasis("noun"), span("often shortened to repo", style="id-short")], style="id-pronunciation"),
+                paragraph([
+                    text("a project folder together with its complete history,"),
+                    line_break(),
+                    text("kept by Git in a hidden "),
+                    code(".git"),
+                    text(" folder"),
+                ], style="id-definition"),
+                paragraph([strong("Your laptop has one. The server has one too."), text(" Both are complete.")], style="id-note"),
+                paragraph([code("git clone"), text(" makes a copy of a repository.")], style="id-note"),
+            ], style="id-entry"),
+        ],
+        notes="Everything in this course happens to a repository, so pin the word down. It is not just the folder you see: the history in .git is what makes it a repository. Copy the folder without .git and you have files, not a repository. The two lines at the bottom set up the next chapter: there are always (at least) two complete repositories, yours and the server’s.",
+    )

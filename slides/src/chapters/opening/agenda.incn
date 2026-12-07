@@ -1,0 +1,33 @@
+"""Agenda slide in the Mastering PySpark roadmap layout."""
+
+from surface import Frame, NodeKind, Slide, Surface, attr, group, heading, node, prose, span
+from kit import eyebrow, footer_line
+
+def card(number: str, title: str, line: str, target: str, accent: str) -> Surface:
+    return node(NodeKind.Link, children=[
+        span(number),
+        group([heading(title, level=2), prose(line)]),
+        node(NodeKind.Bold, content="↗", attributes=[attr("aria-hidden", "true")]),
+    ], attributes=[attr("href", "#" + target), attr("style", "--item-accent:" + accent)])
+
+pub def agenda() -> Slide:
+    return Slide(
+        slug="agenda",
+        title="Agenda",
+        frame=Frame.Composed,
+        styles="slide",
+        content=[
+            eyebrow("DCC / GIT ESSENTIALS"),
+            heading("Agenda", level=1),
+            group([
+                card("01", "Why Git, and what it is", "Version control, repositories, snapshots and branches", "why-version-control", "#257f86"),
+                card("02", "Local and remote", "Two full copies, and how they meet", "not-shared-folder", "#286faf"),
+                card("03", "Fetch, pull and push", "Moving commits between them", "fetch", "#925394"),
+                card("04", "Working with branches", "main, develop, protection, merge/pull requests and conflicts", "main-develop", "#a66714"),
+                card("05", "Everyday habits", "Where am I, and how to get unstuck", "where-am-i", "#4b7c35"),
+                card("06", "Wrap-up", "Cheat sheet and hands-on on your own fork", "cheat-sheet", "#b35141"),
+            ], style="roadmap"),
+            footer_line("3"),
+        ],
+        notes="The first three chapters build the model; the next three put it to work. Chapter 02 is the heart of the course.",
+    )

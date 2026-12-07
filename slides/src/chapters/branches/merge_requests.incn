@@ -1,0 +1,23 @@
+"""Merge and pull requests."""
+
+from surface import Frame, Slide, code, strong, text
+from kit import callout, points
+
+pub def merge_requests() -> Slide:
+    return Slide(
+        slug="merge-requests",
+        title="Merge/pull requests: Git plus a conversation",
+        subtitle="A merge request (GitLab) or pull request (GitHub, Bitbucket) asks to merge a source branch into a target branch.",
+        frame=Frame.Lesson,
+        content=[
+            points([
+                [strong("Source → target. "), code("feature/add-report"), text(" → "), code("develop"), text(". Check the target before you create it.")],
+                [strong("The diff. "), text("Exactly what changes, line by line, with room for review comments.")],
+                [strong("The pipeline. "), text("Tests and checks run on every push to the branch.")],
+                [strong("The merge. "), text("Done by the server, once the rules of slide 20 are met.")],
+                [strong("Afterwards. "), text("Pull the target branch on your laptop, and delete your feature branch.")],
+            ], style="points-large"),
+            callout("Wrong target, wrong branch", [text("Picking the wrong target is the website version of working on the wrong branch. Look before you click.")]),
+        ],
+        notes="Same idea, two names: GitLab says merge request, GitHub and Bitbucket say pull request. Review and checks happen in between. The target decides where your work goes. In a fork, the website even proposes a different repository as the target: you will see that in the hands-on missions.",
+    )

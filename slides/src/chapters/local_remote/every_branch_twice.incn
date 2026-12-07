@@ -1,0 +1,31 @@
+"""Every branch exists twice on your laptop."""
+
+from surface import Frame, Slide, code, text
+from kit import callout, figure, label, reveal, stepped
+from history import Pointer, Side, history
+
+pub def every_branch_twice() -> Slide:
+    key = "twice"
+    mut shapes = history(
+        Side(commits=["A", "B", "C"], subtitle="You cloned on Monday morning", pointers=[
+            Pointer(name="develop", at=2),
+            Pointer(name="origin/develop", at=2, row=1, remote=true, stamp="as of Mon 09:12"),
+        ]),
+        Side(commits=["A", "B", "C", "D", "E"], subtitle="A colleague pushed D and E", fresh=3, note="pushed Tue 14:30", pointers=[
+            Pointer(name="develop", at=4),
+        ]),
+    )
+    shapes.append(reveal(1, "The photo on your laptop is a day old", [
+        label(300, 150, "a photo, one day old", style="fig-callout-text"),
+    ]))
+    return Slide(
+        slug="every-branch-twice",
+        title="Every branch exists twice on your laptop",
+        subtitle="Your own develop, and origin/develop: a dated photo of the server’s develop at your last fetch.",
+        frame=Frame.Lesson,
+        content=[
+            stepped(figure("Your branch and its photo", "On your laptop: commits A, B and C, with develop and origin/develop both on C; origin/develop is marked as of Monday 09:12. On the server: A to E, with develop on E; D and E were pushed by a colleague on Tuesday 14:30.", "0 0 1308 470", shapes, key, style="fig-tall"), 1, "The photo is out of date"),
+            callout("That’s why", [code("git status"), text(" still says “up to date”: it compares with the photo, not with the server.")]),
+        ],
+        notes="This slide explains most “I had an old version” moments. Your laptop has two labels for develop: your own, and origin/develop, Git’s memory of the server. That memory is only updated when you fetch or pull. Click to point at the date: the photo is a day old, and the server has moved on. Chapter 03 continues from exactly this picture.",
+    )

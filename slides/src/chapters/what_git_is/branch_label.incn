@@ -1,0 +1,35 @@
+"""A branch is a label."""
+
+from surface import Frame, Slide, code, text
+from kit import callout, commit, figure, label, line, tag_label
+
+pub def branch_label() -> Slide:
+    key = "branch-label"
+    return Slide(
+        slug="branch-label",
+        title="A branch is just a label",
+        subtitle="A branch name points at one commit. When you commit, the label of the branch you are on moves forward.",
+        frame=Frame.Lesson,
+        content=[
+            figure("Two branches", "Commits A, B and C on develop. A side line continues from C with commits D and E on feature/add-report. HEAD points at feature/add-report.", "0 0 1308 360", [
+                line("M176 120 H384"),
+                line("M436 120 H644"),
+                line("M690 132 C760 160 790 270 860 290"),
+                line("M916 290 H1064"),
+                commit(150, 120, "A"),
+                commit(410, 120, "B"),
+                commit(670, 120, "C"),
+                commit(890, 290, "D"),
+                commit(1090, 290, "E", style="commit fresh"),
+                line("M670 52 V94", style="fig-pointer"),
+                tag_label(590, 12, 160, "develop"),
+                line("M1090 226 V264", style="fig-pointer"),
+                tag_label(970, 186, 240, "feature/add-report"),
+                tag_label(1030, 116, 120, "HEAD", style="head-tag"),
+                line("M1090 156 V186", style="fig-pointer"),
+                label(1090, 350, "your new commit", style="fig-note", anchor="middle"),
+            ], key),
+            callout("HEAD = where you are", [code("git switch <branch>"), text(" moves HEAD to another branch, and changes the files in your folder to that branch’s snapshot.")]),
+        ],
+        notes="Branches are cheap: a branch is only a name for a commit. That is why we make one for every change. When you commit on feature/add-report, only that label moves; develop stays where it was. Switching branches does not copy or lose anything: it changes which snapshot your folder shows. We come back to that picture in the next chapter.",
+    )

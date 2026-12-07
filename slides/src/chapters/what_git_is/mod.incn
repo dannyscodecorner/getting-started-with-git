@@ -1,0 +1,19 @@
+"""Teaching order for chapter 01."""
+
+from surface import Chapter
+from chapters.what_git_is.why_version_control import why_version_control
+from chapters.what_git_is.why_git import why_git
+from chapters.what_git_is.git_vs_hosting import git_vs_hosting
+from chapters.what_git_is.repository import repository
+from chapters.what_git_is.snapshots import snapshots
+from chapters.what_git_is.branch_label import branch_label
+
+pub def chapter() -> Chapter:
+    return Chapter(number="01", title="WHY GIT, AND WHAT IT IS", first_page=4, slides=[
+        why_version_control(),
+        why_git(),
+        git_vs_hosting(),
+        repository(),
+        snapshots(),
+        branch_label(),
+    ])

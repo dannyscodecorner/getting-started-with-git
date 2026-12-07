@@ -1,0 +1,23 @@
+"""Teaching order for chapter 04."""
+
+from surface import Chapter
+from chapters.branches.main_develop import main_develop
+from chapters.branches.protection import protection
+from chapters.branches.branch_flow import branch_flow
+from chapters.branches.merge_requests import merge_requests
+from chapters.branches.start_work import start_work
+from chapters.branches.stay_current import stay_current
+from chapters.branches.conflict_what import conflict_what
+from chapters.branches.conflict_solve import conflict_solve
+
+pub def chapter() -> Chapter:
+    return Chapter(number="04", title="WORKING WITH BRANCHES", first_page=19, slides=[
+        main_develop(),
+        protection(),
+        branch_flow(),
+        merge_requests(),
+        start_work(),
+        stay_current(),
+        conflict_what(),
+        conflict_solve(),
+    ])

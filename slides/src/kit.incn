@@ -1,0 +1,259 @@
+"""Small building blocks for the Git course: terminals, callouts, columns and diagram shapes."""
+
+from surface import NodeKind, Surface, attr, group, heading, image, node, paragraph, prose, span, strong, text
+
+# ---------------------------------------------------------------------------
+# Text blocks
+# ---------------------------------------------------------------------------
+
+pub def choose(flag: bool, when_true: str, when_false: str) -> str:
+    """Pick one of two strings (a function, because Incan 0.5.1 cannot reassign a string literal)."""
+    if flag:
+        return when_true
+    return when_false
+
+pub def terminal(lines: list[str], style: str = "") -> Surface:
+    """A charcoal terminal panel.
+
+    `$ ` lines are commands, `#` lines comments, `!` lines warnings, conflict markers are highlighted, and the
+    rest is output. Text after ` ?? ` is a plain-language explanation, shown when you hover over (or tab to)
+    the line.
+    """
+    mut parts: list[Surface] = []
+    mut first = true
+    for raw in lines:
+        if not first:
+            parts.append(text("\n"))
+        first = false
+        pieces = raw.split(" ?? ")
+        content = pieces[0]
+        mut tip = ""
+        if len(pieces) > 1:
+            tip = pieces[1]
+        line_parts = terminal_line(content)
+        if tip == "":
+            for part in line_parts:
+                parts.append(part)
+        else:
+            mut tipped = line_parts
+            tipped.append(span(tip, style="tip", attributes=[attr("role", "tooltip")]))
+            parts.append(node(NodeKind.Span, children=tipped, style="has-tip", attributes=[attr("tabindex", "0")]))
+    return node(NodeKind.Preformatted, children=parts, style=choose(style == "", "terminal", "terminal " + style))
+
+def terminal_line(line: str) -> list[Surface]:
+    if line.startswith("$ "):
+        return [span("$ ", style="t-prompt"), span(line[2:], style="t-command")]
+    if line.startswith("#"):
+        return [span(line, style="t-comment")]
+    if line.startswith("!"):
+        return [span(line[1:], style="t-warning")]
+    if line.startswith("<<<<<<<") or line.startswith("=======") or line.startswith(">>>>>>>"):
+        return [span(line, style="t-marker")]
+    return [span(line, style="t-output")]
+
+pub def tip_text(value: str) -> Surface:
+    """A plain-language explanation, shown when the parent with class has-tip is hovered or focused."""
+    return span(value, style="tip", attributes=[attr("role", "tooltip")])
+
+pub def callout(title: str, body: list[Surface], style: str = "") -> Surface:
+    """A takeaway box with a short label."""
+    mut classes = "callout"
+    if style != "":
+        classes = "callout " + style
+    return group([span(title, style="callout-label"), paragraph(body)], style=classes)
+
+pub def columns(left: list[Surface], right: list[Surface], style: str = "") -> Surface:
+    mut classes = "columns"
+    if style != "":
+        classes = "columns " + style
+    return group([group(left, style="column"), group(right, style="column")], style=classes)
+
+pub def points(items: list[list[Surface]], style: str = "") -> Surface:
+    """A bullet list where every item is a small run of inline surfaces."""
+    mut children: list[Surface] = []
+    for item in items:
+        children.append(node(NodeKind.ListItem, children=item))
+    mut classes = "points"
+    if style != "":
+        classes = "points " + style
+    return node(NodeKind.UnorderedList, children=children, style=classes)
+
+pub def steps(items: list[list[Surface]], style: str = "") -> Surface:
+    """A numbered list of steps."""
+    mut children: list[Surface] = []
+    for item in items:
+        children.append(node(NodeKind.ListItem, children=item))
+    mut classes = "numbered"
+    if style != "":
+        classes = "numbered " + style
+    return node(NodeKind.OrderedList, children=children, style=classes)
+
+pub def footer_line(page: str) -> Surface:
+    return node(NodeKind.Footer, children=[span("Danny’s Code Corner"), span(page)])
+
+pub def eyebrow(value: str) -> Surface:
+    return group([text(value)], style="eyebrow")
+
+# ---------------------------------------------------------------------------
+# Diagram shapes (inline SVG)
+# ---------------------------------------------------------------------------
+
+pub def figure(title: str, description: str, view_box: str, shapes: list[Surface], key: str, style: str = "") -> Surface:
+    """An accessible inline SVG figure with arrowhead markers available as url(#arrow) and url(#arrow-accent)."""
+    defs = node(NodeKind.SvgDefinitions, children=[
+        node(NodeKind.SvgMarker, children=[
+            node(NodeKind.SvgPath, attributes=[attr("d", "M0 0L10 5L0 10z"), attr("fill", "#626a6d")]),
+        ], attributes=[attr("id", key + "-arrow"), attr("viewBox", "0 0 10 10"), attr("refX", "9"), attr("refY", "5"), attr("markerWidth", "7"), attr("markerHeight", "7"), attr("orient", "auto-start-reverse")]),
+        node(NodeKind.SvgMarker, children=[
+            node(NodeKind.SvgPath, style="fill-accent", attributes=[attr("d", "M0 0L10 5L0 10z")]),
+        ], attributes=[attr("id", key + "-arrow-accent"), attr("viewBox", "0 0 10 10"), attr("refX", "9"), attr("refY", "5"), attr("markerWidth", "7"), attr("markerHeight", "7"), attr("orient", "auto-start-reverse")]),
+    ])
+    mut children: list[Surface] = [
+        node(NodeKind.SvgTitle, content=title, attributes=[attr("id", key + "-title")]),
+        node(NodeKind.SvgDescription, content=description, attributes=[attr("id", key + "-desc")]),
+        defs,
+    ]
+    for shape in shapes:
+        children.append(shape)
+    mut classes = "git-figure"
+    if style != "":
+        classes = "git-figure " + style
+    return node(NodeKind.Figure, style=classes, children=[
+        node(NodeKind.Svg, children=children, attributes=[attr("viewBox", view_box), attr("role", "img"), attr("aria-labelledby", key + "-title " + key + "-desc")]),
+    ])
+
+pub def box(x: int, y: int, w: int, h: int, style: str = "zone") -> Surface:
+    return node(NodeKind.SvgRectangle, style=style, attributes=[attr("x", f"{x}"), attr("y", f"{y}"), attr("width", f"{w}"), attr("height", f"{h}"), attr("rx", "10")])
+
+pub def label(x: int, y: int, value: str, style: str = "fig-body", anchor: str = "start") -> Surface:
+    return node(NodeKind.SvgText, content=value, style=style, attributes=[attr("x", f"{x}"), attr("y", f"{y}"), attr("text-anchor", anchor)])
+
+pub def arrow(d: str, key: str, style: str = "fig-flow", accent: bool = false) -> Surface:
+    mut marker = "url(#" + key + "-arrow)"
+    if accent:
+        marker = "url(#" + key + "-arrow-accent)"
+    return node(NodeKind.SvgPath, style=style, attributes=[attr("d", d), attr("marker-end", marker)])
+
+pub def line(d: str, style: str = "fig-link") -> Surface:
+    return node(NodeKind.SvgPath, style=style, attributes=[attr("d", d)])
+
+pub def commit(x: int, y: int, name: str, style: str = "commit") -> Surface:
+    """A commit dot with its short name underneath."""
+    return node(NodeKind.SvgGroup, children=[
+        node(NodeKind.SvgCircle, style=style, attributes=[attr("cx", f"{x}"), attr("cy", f"{y}"), attr("r", "26")]),
+        label(x, y + 9, name, style="commit-name", anchor="middle"),
+    ])
+
+pub def tag_label(x: int, y: int, w: int, value: str, style: str = "branch-tag") -> Surface:
+    """A rounded branch label; (x, y) is its top-left corner."""
+    return node(NodeKind.SvgGroup, children=[
+        node(NodeKind.SvgRectangle, style=style, attributes=[attr("x", f"{x}"), attr("y", f"{y}"), attr("width", f"{w}"), attr("height", "40"), attr("rx", "20")]),
+        label(x + int(w / 2), y + 27, value, style=style + "-text", anchor="middle"),
+    ])
+
+# ---------------------------------------------------------------------------
+# Manual reveal steps (driven by diagram-motion.js, as in Mastering PySpark)
+# ---------------------------------------------------------------------------
+
+pub def reveal(step: int, description: str, shapes: list[Surface], leaving: bool = false) -> Surface:
+    """Shapes that appear at `step`; with `leaving`, they disappear at that step instead."""
+    return node(NodeKind.SvgGroup, children=shapes, style=choose(leaving, "step-out", "step-in"), attributes=[attr("data-motion-item", flag=true), attr("data-step", f"{step}"), attr("aria-label", description)])
+
+pub def stepped(figure_node: Surface, count: int, description: str, extra: list[Surface] = []) -> Surface:
+    """Wrap a figure with presenter controls. The complete figure is the static, print and reduced-motion state."""
+    controls = group([
+        node(NodeKind.Button, content="Previous step", attributes=[attr("type", "button"), attr("data-motion-action", "prev")]),
+        node(NodeKind.Button, content="Next step", attributes=[attr("type", "button"), attr("data-motion-action", "next")]),
+        node(NodeKind.Button, content="Replay", attributes=[attr("type", "button"), attr("data-motion-action", "replay")]),
+        node(NodeKind.Button, content="Play", style="motion-hidden", attributes=[attr("type", "button"), attr("data-motion-action", "play"), attr("aria-pressed", "false")]),
+        node(NodeKind.Button, content="Pause", style="motion-hidden", attributes=[attr("type", "button"), attr("data-motion-action", "pause"), attr("aria-pressed", "true")]),
+        span("0", style="motion-step", attributes=[attr("data-motion-step-label", flag=true)]),
+    ], style="motion-controls", attributes=[attr("data-motion-controls", flag=true), attr("hidden", flag=true), attr("role", "group"), attr("aria-label", "Diagram steps")])
+    status = node(NodeKind.Paragraph, content=description, style="sr-only", attributes=[attr("role", "status"), attr("aria-live", "polite"), attr("data-motion-status", flag=true)])
+    mut children: list[Surface] = [figure_node]
+    for item in extra:
+        children.append(item)
+    children.append(controls)
+    children.append(status)
+    return group(children, style="stepped", attributes=[attr("data-motion-root", flag=true), attr("data-step-count", f"{count}"), attr("data-frame", "static"), attr("tabindex", "0"), attr("aria-label", description)])
+
+# ---------------------------------------------------------------------------
+# Icons and cards
+# ---------------------------------------------------------------------------
+
+pub def laptop_icon(x: int, y: int) -> Surface:
+    """A small laptop, 64 × 44, with its top-left corner at (x, y)."""
+    return node(NodeKind.SvgGroup, style="icon", children=[
+        node(NodeKind.SvgRectangle, attributes=[attr("x", f"{x + 6}"), attr("y", f"{y}"), attr("width", "52"), attr("height", "34"), attr("rx", "4")]),
+        node(NodeKind.SvgPath, attributes=[attr("d", f"M{x} {y + 40} H{x + 64} L{x + 58} {y + 44} H{x + 6} Z")]),
+    ])
+
+pub def server_icon(x: int, y: int) -> Surface:
+    """A small server rack, 48 × 54, with its top-left corner at (x, y)."""
+    return node(NodeKind.SvgGroup, style="icon", children=[
+        node(NodeKind.SvgRectangle, attributes=[attr("x", f"{x}"), attr("y", f"{y}"), attr("width", "48"), attr("height", "16"), attr("rx", "3")]),
+        node(NodeKind.SvgRectangle, attributes=[attr("x", f"{x}"), attr("y", f"{y + 19}"), attr("width", "48"), attr("height", "16"), attr("rx", "3")]),
+        node(NodeKind.SvgRectangle, attributes=[attr("x", f"{x}"), attr("y", f"{y + 38}"), attr("width", "48"), attr("height", "16"), attr("rx", "3")]),
+    ])
+
+pub def cloud_icon(cx: int, cy: int) -> Surface:
+    return node(NodeKind.SvgPath, style="cloud", attributes=[attr("d", f"M{cx - 120} {cy + 40} C{cx - 175} {cy + 40} {cx - 175} {cy - 35} {cx - 115} {cy - 30} C{cx - 105} {cy - 85} {cx - 25} {cy - 90} {cx} {cy - 50} C{cx + 30} {cy - 90} {cx + 115} {cy - 75} {cx + 110} {cy - 20} C{cx + 170} {cy - 20} {cx + 170} {cy + 40} {cx + 115} {cy + 40} Z")])
+
+pub def clock_icon(cx: int, cy: int) -> Surface:
+    return node(NodeKind.SvgGroup, style="clock", children=[
+        node(NodeKind.SvgCircle, attributes=[attr("cx", f"{cx}"), attr("cy", f"{cy}"), attr("r", "9")]),
+        node(NodeKind.SvgPath, attributes=[attr("d", f"M{cx} {cy - 5} V{cy} H{cx + 4}")]),
+    ])
+
+pub def card_stack(x: int, y: int, w: int, h: int, names: list[str], title: str) -> list[Surface]:
+    """A stack of snapshot cards: the history. The last name is the front card."""
+    mut shapes: list[Surface] = []
+    mut offset = (len(names) - 1) * 9
+    for name in names:
+        shapes.append(box(x + offset, y - offset, w, h, style="snapshot"))
+        offset -= 9
+    shapes.append(label(x + int(w / 2), y + int(h / 2) - 4, title, style="snapshot-title", anchor="middle"))
+    shapes.append(label(x + int(w / 2), y + int(h / 2) + 26, names[0] + " … " + names[len(names) - 1], style="snapshot-body", anchor="middle"))
+    return shapes
+
+pub def file_row(x: int, y: int, name: str, style: str = "file") -> Surface:
+    """A file line inside a folder drawing: a small page icon and the file name."""
+    return node(NodeKind.SvgGroup, style=style, children=[
+        node(NodeKind.SvgPath, style="file-icon", attributes=[attr("d", f"M{x} {y - 22} H{x + 16} L{x + 24} {y - 14} V{y + 6} H{x} Z")]),
+        label(x + 38, y, name, style="file-name"),
+    ])
+
+pub def folder_shape(x: int, y: int, w: int, h: int) -> Surface:
+    return node(NodeKind.SvgPath, style="folder", attributes=[attr("d", f"M{x} {y + 18} V{y + h} H{x + w} V{y + 34} H{x + 150} L{x + 132} {y + 18} Z M{x} {y + 18} V{y} H{x + 120} L{x + 136} {y + 18}")])
+
+pub def badge(cx: int, cy: int, value: str) -> Surface:
+    """A numbered accent circle for diagram annotations."""
+    return node(NodeKind.SvgGroup, children=[
+        node(NodeKind.SvgCircle, style="badge", attributes=[attr("cx", f"{cx}"), attr("cy", f"{cy}"), attr("r", "17")]),
+        label(cx, cy + 7, value, style="badge-text", anchor="middle"),
+    ])
+
+pub def two_way(d: str, key: str, style: str = "fig-flow") -> Surface:
+    """A connector with arrowheads at both ends."""
+    marker = "url(#" + key + "-arrow)"
+    return node(NodeKind.SvgPath, style=style, attributes=[attr("d", d), attr("marker-start", marker), attr("marker-end", marker)])
+
+pub def change_card(x: int, y: int, value: str) -> list[Surface]:
+    """The travelling change on the four-places slide."""
+    return [box(x, y, 200, 50, style="change-card"), label(x + 100, y + 33, value, style="change-card-text", anchor="middle")]
+
+pub def target(cx: int, cy: int, style: str = "target") -> Surface:
+    """A bullseye: develop as a target you aim at."""
+    return node(NodeKind.SvgGroup, style=style, children=[
+        node(NodeKind.SvgCircle, style="target-ring", attributes=[attr("cx", f"{cx}"), attr("cy", f"{cy}"), attr("r", "40")]),
+        node(NodeKind.SvgCircle, style="target-gap", attributes=[attr("cx", f"{cx}"), attr("cy", f"{cy}"), attr("r", "27")]),
+        node(NodeKind.SvgCircle, style="target-ring", attributes=[attr("cx", f"{cx}"), attr("cy", f"{cy}"), attr("r", "14")]),
+    ])
+
+pub def meme_pop(step: int, path: str, description: str) -> Surface:
+    """A meme as a punchline: it pops up over the slide at `step`. Hidden in the static, print and reduced-motion views."""
+    return group([image(path, description, style="meme-pop-image")], style="meme-pop step-in", attributes=[attr("data-motion-item", flag=true), attr("data-step", f"{step}"), attr("aria-label", description)])
+
+pub def punchline(path: str, description: str) -> Surface:
+    """A one-step stepped block that only holds a meme punchline, for slides without a diagram."""
+    return stepped(group([], style="punchline-anchor"), 1, "Punchline", [meme_pop(1, path, description)])

@@ -1,0 +1,35 @@
+"""git push."""
+
+from surface import Frame, Slide, code, text
+from kit import callout, figure, stepped
+from history import Crossing, Pointer, Side, server_half, transition
+
+pub def push() -> Slide:
+    key = "push"
+    drawing = transition(key,
+        Side(commits=["A", "B", "C", "F"], subtitle="Before: F is only on your laptop", fresh=3, pointers=[
+            Pointer(name="feature/add-report", at=3, width=250),
+        ]),
+        Side(commits=["A", "B", "C", "F"], subtitle="After: the server has F, the photo is updated", fresh=3, pointers=[
+            Pointer(name="feature/add-report", at=3, width=250),
+            Pointer(name="origin/feature/add-report", at=3, row=1, width=300, remote=true, stamp="as of Wed 10:05"),
+        ]),
+        Side(commits=["A", "B", "C"], subtitle="No feature branch yet", pointers=[Pointer(name="develop", at=2)]),
+        Crossing(command="git push", to_laptop=false),
+        "After git push: the server has F and the branch feature/add-report",
+        server_after=server_half(Side(commits=["A", "B", "C", "F"], subtitle="feature/add-report arrived", fresh=3, pointers=[
+            Pointer(name="develop", at=2, width=160),
+            Pointer(name="feature/add-report", at=3, row=1, width=250),
+        ])),
+    )
+    return Slide(
+        slug="push",
+        title="git push: share your commits",
+        subtitle="Sends the commits of your current branch to origin, and moves origin/<branch> along.",
+        frame=Frame.Lesson,
+        content=[
+            stepped(figure("git push", "Before: commit F on feature/add-report exists only on your laptop. After git push: the server has F and the branch feature/add-report, and your laptop has origin/feature/add-report on F.", "0 0 1308 470", drawing, key, style="fig-tall"), 1, "Pushing sends your commits"),
+            callout("First push of a new branch", [code("git push -u origin feature/add-report"), text(". The -u links the two branches, so later a plain git push or git pull knows where to go.")]),
+        ],
+        notes="Push is the only way your work reaches the server. Before: F exists only on this laptop; if the laptop breaks, F is gone. Click: F crosses the gap, the server gets the branch, and your laptop updates its photo. Now colleagues and the website can see the branch, and you can open a merge request.",
+    )

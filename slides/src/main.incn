@@ -1,0 +1,4 @@
+from documents import main_document
+
+def main() -> None:
+    println(main_document())

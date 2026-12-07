@@ -1,0 +1,24 @@
+"""Push rejected."""
+
+from surface import Frame, Slide, code, text
+from kit import callout, terminal
+
+pub def push_rejected() -> Slide:
+    return Slide(
+        slug="push-rejected",
+        title="Push rejected?",
+        subtitle="The target moved while you were aiming: the server has commits you don’t have yet. Get them first, then push.",
+        frame=Frame.Lesson,
+        content=[
+            terminal([
+                "$ git push ?? Try to send your commits.",
+                "! ! [rejected]  feature/add-report -> feature/add-report (fetch first)",
+                "!error: failed to push some refs to 'origin'",
+                "!hint: Updates were rejected because the remote contains work that you do not have locally.",
+                "$ git pull ?? Fetch the commits you don’t have and merge them into your branch.",
+                "$ git push ?? Now the server has nothing you are missing, so the push goes through.",
+            ], style="terminal-wide"),
+            callout("Never force it", [text("Don’t use "), code("git push --force"), text(" on a shared branch: it throws away other people’s commits on the server. On protected branches the server refuses it anyway.")]),
+        ],
+        notes="The moving target again: someone else pushed while you were working. This is the diverged case from slide 18, seen from the push side: someone else pushed to the same branch. Git refuses to overwrite their work. Pull merges their commits with yours; then the push goes through. Read the hint line: Git tells you what to do.",
+    )

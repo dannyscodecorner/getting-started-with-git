@@ -1,0 +1,38 @@
+"""Solving a conflict."""
+
+from surface import Frame, Slide, code, text
+from kit import callout, columns, punchline, terminal
+
+pub def conflict_solve() -> Slide:
+    return Slide(
+        slug="conflict-solve",
+        title="Solving a conflict",
+        subtitle="Git marks both versions in the file. You choose, remove the markers, and finish the merge.",
+        frame=Frame.Lesson,
+        content=[
+            columns([
+                terminal([
+                    "$ git merge origin/develop ?? Bring the latest develop into your branch.",
+                    "!CONFLICT (content): Merge conflict in report.sql ?? Git stopped: one file has lines changed on both sides.",
+                    "$ git status ?? Lists the file under ‘both modified’. The merge is waiting for you.",
+                    "# fix the file, then:",
+                    "$ git add report.sql ?? Tell Git this file is solved.",
+                    "$ git commit --no-edit ?? Finish the merge, with Git’s standard message.",
+                    "$ git push ?? Share the merged branch.",
+                ], style="terminal-small"),
+            ], [
+                terminal([
+                    "# report.sql",
+                    "select 'February', 95",
+                    "<<<<<<< HEAD ?? Start: your version (the branch you are on).",
+                    "select 'March', 150",
+                    "======= ?? The divider between the two versions.",
+                    "select 'March', 140",
+                    ">>>>>>> origin/develop ?? End: the version you are merging in.",
+                ], style="terminal-small file-panel"),
+            ], style="columns-even"),
+            callout("Your choice", [text("Keep one version, the other, or a mix, and delete the three marker lines. VS Code helps: above each conflict it offers "), code("Accept Current"), text(", "), code("Accept Incoming"), text(" and "), code("Accept Both"), text(".")]),
+            punchline("assets/meme-choose-wisely.png", "Meme: an ancient knight, captioned Choose wisely."),
+        ],
+        notes="Hover over the lines to explain them. Current is your side (HEAD), incoming is what you merge in. If you are not sure which version is right, ask the colleague who made the other change: that is a conversation, not a Git problem. Don’t commit a file that still has marker lines in it. git merge --abort goes back to before the merge if you want to start over. Click Next step for the punchline (still from Indiana Jones and the Last Crusade, caption from the film; assets/meme-choose-wisely.png).",
+    )

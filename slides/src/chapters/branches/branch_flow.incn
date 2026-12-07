@@ -1,0 +1,42 @@
+"""Branch-based development."""
+
+from surface import Frame, Slide, line_break, text
+from kit import badge, callout, commit, figure, label, line, tag_label
+
+pub def branch_flow() -> Slide:
+    key = "flow"
+    return Slide(
+        slug="branch-flow",
+        title="Branch-based development",
+        subtitle="Every change gets its own short-lived branch, and comes back through a merge/pull request.",
+        frame=Frame.Lesson,
+        content=[
+            figure("The life of a feature branch", "develop with commits A and B. feature/add-report branches off at B, gets commits C and D, and is merged back into develop as merge commit M. Four numbered steps: branch off, commit and push, merge request and review, merged and branch deleted.", "0 0 1308 400", [
+                line("M136 110 H284"),
+                line("M336 110 H874"),
+                line("M926 110 H1104"),
+                line("M330 128 C390 200 400 300 474 300"),
+                line("M526 300 H674"),
+                line("M726 300 C800 300 840 200 884 128"),
+                commit(110, 110, "A"),
+                commit(310, 110, "B"),
+                commit(500, 300, "C", style="commit fresh"),
+                commit(700, 300, "D", style="commit fresh"),
+                commit(900, 110, "M", style="commit merge"),
+                commit(1130, 110, "N"),
+                line("M1130 50 V84", style="fig-pointer"),
+                tag_label(1050, 10, 160, "develop"),
+                tag_label(480, 350, 240, "feature/add-report"),
+                badge(380, 220, "1"),
+                label(404, 228, "branch off", style="fig-step"),
+                badge(600, 250, "2"),
+                label(600, 218, "commit and push", style="fig-step", anchor="middle"),
+                badge(930, 240, "3"),
+                label(954, 248, "merge/pull request + review", style="fig-step"),
+                badge(948, 168, "4"),
+                label(972, 176, "merged: delete the branch", style="fig-step"),
+            ], key, style="fig-medium"),
+            callout("Keep branches small", [text("A branch that lives a few days merges easily."), line_break(), text("A branch that lives for weeks drifts away from develop and collects conflicts.")]),
+        ],
+        notes="Walk through the four numbers. 1: branch off from an up-to-date develop. 2: commit in small steps and push, so your work is safe on the server. 3: open a merge request; colleagues review, the pipeline tests. 4: the server merges it, creating merge commit M, and the branch can be deleted. Development continues on develop with N.",
+    )

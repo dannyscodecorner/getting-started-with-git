@@ -1,0 +1,34 @@
+"""Starting new work."""
+
+from surface import Frame, Slide, code, text
+from kit import columns, steps, terminal
+
+pub def start_work() -> Slide:
+    return Slide(
+        slug="start-work",
+        title="Starting new work",
+        subtitle="Always branch off a fresh copy of the base branch.",
+        frame=Frame.Lesson,
+        content=[
+            columns([
+                terminal([
+                    "$ git switch develop ?? Go to the base branch: the branch your work will go back into.",
+                    "$ git pull ?? Get the latest develop from the server, so you start from today’s version.",
+                    "$ git switch -c feature/add-report ?? Create a new branch here (-c) and move onto it.",
+                    "# edit files, then:",
+                    "$ git add report.sql ?? Pick this change for the next commit (the staging area).",
+                    "$ git commit -m \"Add monthly report\" ?? Save a snapshot in your repository, with a message. Still only on your laptop.",
+                    "$ git push -u origin feature/add-report ?? Send the branch to the server. -u links it, so later a plain git push or git pull is enough.",
+                ]),
+            ], [
+                steps([
+                    [text("Go to the base branch: the one your merge/pull request will go into")],
+                    [text("Pull, so you start from the latest version")],
+                    [text("Create your branch: "), code("switch -c"), text(" creates it and switches to it")],
+                    [text("Commit in small steps with clear messages")],
+                    [text("Push, then open a merge/pull request into "), code("develop")],
+                ], style="steps-compact"),
+            ], style="columns-wide-left"),
+        ],
+        notes="The most common reason for trouble later is starting from an old base: a branch made from a develop that was days behind. Pull first, every time. The -u on the first push links your branch to its copy on the server.",
+    )
